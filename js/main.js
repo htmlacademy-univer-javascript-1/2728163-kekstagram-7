@@ -1,3 +1,6 @@
 import { createPhotos } from './data.js';
+import { renderThumbnails } from './render-thumbnails.js';
 
-createPhotos();
+const photos = createPhotos();
+
+renderThumbnails(photos);
