@@ -1,3 +1,4 @@
+import { sendData } from './api.js';
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
 
@@ -7,6 +8,8 @@ const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
+
+const submitButton = uploadForm.querySelector('.img-upload__submit');
 
 const HASHTAGS_MAX_COUNT = 5;
 const HASHTAG_MAX_LENGTH = 20;
@@ -89,6 +92,9 @@ function closeForm() {
   uploadForm.reset();
   uploadInput.value = '';
 
+  resetScale();
+  resetEffects();
+
   // Сброс ошибок Pristine (если метод доступен в текущей версии).
   if (typeof pristine.reset === 'function') {
     pristine.reset();
@@ -123,10 +129,58 @@ const onFieldKeydown = (evt) => {
   }
 };
 
-const onFormSubmit = (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+/**
+ * Показывает сообщение (успех/ошибка) по шаблону.
+ * @param {string} templateId — '#success' или '#error'
+ * @param {string} blockSelector — '.success' или '.error'
+ * @param {string} buttonSelector — '.success__button' или '.error__button'
+ */
+const showMessage = (templateId, blockSelector, buttonSelector) => {
+  const template = document.querySelector(templateId).content.querySelector(blockSelector);
+  const element = template.cloneNode(true);
+  document.body.append(element);
+
+  const close = () => {
+    element.remove();
+    document.removeEventListener('keydown', onKeydown);
+  };
+
+  function onKeydown(evt) {
+    if (evt.key === 'Escape') {
+      evt.stopPropagation();   // не закрываем заодно форму
+      close();
+    }
   }
+
+  element.querySelector(buttonSelector).addEventListener('click', close);
+  element.addEventListener('click', (evt) => {
+    if (evt.target === element) {
+      close();
+    }
+  });
+  document.addEventListener('keydown', onKeydown);
+};
+
+const onFormSubmit = (evt) => {
+  evt.preventDefault();
+
+  if (!pristine.validate()) {
+    return;
+  }
+
+  submitButton.disabled = true;
+
+  sendData(new FormData(uploadForm))
+    .then(() => {
+      closeForm();                       // сброс полей + возврат в исходное состояние
+      showMessage('#success', '.success', '.success__button');
+    })
+    .catch(() => {
+      showMessage('#error', '.error', '.error__button');
+    })
+    .finally(() => {
+      submitButton.disabled = false;
+    });
 };
 
 // --- Инициализация --------------------------------------------------------
@@ -135,5 +189,10 @@ uploadInput.addEventListener('change', onUploadInputChange);
 hashtagsInput.addEventListener('keydown', onFieldKeydown);
 descriptionInput.addEventListener('keydown', onFieldKeydown);
 uploadForm.addEventListener('submit', onFormSubmit);
+
+uploadForm.addEventListener('reset', () => {
+  resetScale();
+  resetEffects();
+});
 
 export { closeForm };
