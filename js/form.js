@@ -1,6 +1,7 @@
 import { sendData } from './api.js';
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
+import { resetPreview } from './upload-preview.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
@@ -94,6 +95,7 @@ function closeForm() {
 
   resetScale();
   resetEffects();
+  resetPreview();
 
   // Сброс ошибок Pristine (если метод доступен в текущей версии).
   if (typeof pristine.reset === 'function') {
@@ -193,6 +195,7 @@ uploadForm.addEventListener('submit', onFormSubmit);
 uploadForm.addEventListener('reset', () => {
   resetScale();
   resetEffects();
+  resetPreview();
 });
 
 export { closeForm };
