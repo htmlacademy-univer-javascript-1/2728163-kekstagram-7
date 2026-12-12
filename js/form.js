@@ -1,3 +1,6 @@
+import { resetScale } from './scale.js';
+import { resetEffects } from './effects.js';
+
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
@@ -96,6 +99,9 @@ function closeForm() {
 }
 
 function openForm() {
+  resetScale();
+  resetEffects();
+
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
 
