@@ -11,4 +11,17 @@ const createIdGenerator = () => {
   };
 };
 
-export { getRandomInteger, getRandomArrayElement, createIdGenerator };
+/**
+ * Устранение дребезга: вызывает callback не чаще, чем раз в timeoutDelay мс
+ * после последнего вызова.
+ */
+const debounce = (callback, timeoutDelay = 500) => {
+  let timeoutId;
+
+  return (...rest) => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => callback.apply(this, rest), timeoutDelay);
+  };
+};
+
+export { getRandomInteger, getRandomArrayElement, createIdGenerator, debounce };

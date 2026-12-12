@@ -1,5 +1,6 @@
 import { getData } from './api.js';
 import { renderThumbnails } from './render-thumbnails.js';
+import { initFilters } from './filters.js';
 import './form.js';
 
 const showLoadError = (message) => {
@@ -30,7 +31,10 @@ const showLoadError = (message) => {
 };
 
 getData()
-  .then((photos) => renderThumbnails(photos))
+  .then((photos) => {
+    renderThumbnails(photos);
+    initFilters(photos);
+  })
   .catch(() => {
     showLoadError('Не удалось загрузить фотографии. Попробуйте обновить страницу');
   });

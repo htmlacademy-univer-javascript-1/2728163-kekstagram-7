@@ -9,6 +9,10 @@ const pictureTemplate = document
 // Актуальный массив фотографий — нужен обработчику клика, чтобы найти объект по id.
 let currentPhotos = [];
 
+const clearThumbnails = () => {
+  picturesContainer.querySelectorAll('.picture').forEach((element) => element.remove());
+};
+
 const onPicturesClick = (evt) => {
   const thumbnail = evt.target.closest('.picture');
 
@@ -34,6 +38,8 @@ picturesContainer.addEventListener('click', onPicturesClick);
  */
 const renderThumbnails = (photos) => {
   currentPhotos = photos;
+
+  clearThumbnails();
 
   const fragment = document.createDocumentFragment();
 
